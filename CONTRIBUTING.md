@@ -19,6 +19,7 @@ go test ./...
 |---|---|
 | `main.go` | The command line |
 | `collect.go` | Runs the checks: routes, connections and DNS |
+| `dns.go` | Asks a public DNS server directly |
 | `web.go` | Checks websites, login pages and certificates |
 | `system.go` | Reads the output of system commands, such as `ping` |
 | `system_*.go` | Starts the commands that differ between systems |

@@ -50,8 +50,8 @@ func collect(site *target) facts {
 	})
 	start(func() { f.internet, f.internetTime = reachAny(knownServers) })
 	start(func() { f.internetPing = pingMany("1.1.1.1") })
-	start(func() { f.dns = findsAny(net.DefaultResolver) })
-	start(func() { f.publicDNS = findsAny(publicResolver()) })
+	start(func() { f.dns = findsAny(askSystem) })
+	start(func() { f.publicDNS = findsAny(askPublic) })
 	start(func() { f.web = checkWeb(newClient(nil), portalChecks) })
 	start(func() { f.secure = checkSecure(newClient(nil), secureChecks) })
 
@@ -168,30 +168,23 @@ func opensAnyPort(host string) bool {
 	return <-results || <-results || <-results
 }
 
-// publicResolver asks public DNS servers, whatever this computer is set to.
-func publicResolver() *net.Resolver {
-	var mu sync.Mutex
-	next := 0
-	return &net.Resolver{
-		PreferGo: true,
-		Dial: func(ctx context.Context, network, _ string) (net.Conn, error) {
-			mu.Lock()
-			server := publicServers[next%len(publicServers)]
-			next++
-			mu.Unlock()
-			return new(net.Dialer).DialContext(ctx, network, server)
-		},
-	}
+// ask finds the addresses of a name.
+type ask func(ctx context.Context, name string) ([]netip.Addr, error)
+
+// askSystem looks a name up like every other program on this computer. The dot
+// at the end keeps the system from trying it inside the local network as well.
+func askSystem(ctx context.Context, name string) ([]netip.Addr, error) {
+	return net.DefaultResolver.LookupNetIP(ctx, "ip", name+".")
 }
 
-// findsAny reports whether the resolver finds any of the well-known names.
-func findsAny(resolver *net.Resolver) bool {
+// findsAny reports whether any of the well-known names is found.
+func findsAny(find ask) bool {
 	ctx, cancel := context.WithTimeout(context.Background(), patience)
 	defer cancel()
 	results := make(chan bool, len(knownNames))
 	for _, name := range knownNames {
 		go func(name string) {
-			addresses, _ := lookup(ctx, resolver, name)
+			addresses, _ := find(ctx, name)
 			results <- hasRealAddress(addresses)
 		}(name)
 	}
@@ -203,10 +196,13 @@ func findsAny(resolver *net.Resolver) bool {
 	return false
 }
 
-// lookup finds the addresses of a name. The dot at the end keeps the system
-// from trying the name inside the local network as well.
-func lookup(ctx context.Context, resolver *net.Resolver, name string) ([]netip.Addr, error) {
-	return resolver.LookupNetIP(ctx, "ip", name+".")
+func hasIPv4(addresses []netip.Addr) bool {
+	for _, address := range addresses {
+		if address.Unmap().Is4() {
+			return true
+		}
+	}
+	return false
 }
 
 func hasRealAddress(addresses []netip.Addr) bool {

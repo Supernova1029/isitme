@@ -90,6 +90,7 @@ func TestDiagnoseSite(t *testing.T) {
 		{"browsers only", siteFacts{found: true, status: 403}, good, "is up"},
 		{"no name", siteFacts{noSuchName: true}, bad, "no site called"},
 		{"only public dns", siteFacts{publicFound: true}, bad, "your DNS server"},
+		{"only IPv6", siteFacts{publicFound: true, onlyIPv6: true}, bad, "only works over IPv6"},
 		{"dns broken", siteFacts{}, bad, "can't be looked up"},
 		{"blocked name", siteFacts{found: true, blockedName: true, refused: true}, bad, "is blocked"},
 		{"expired", siteFacts{found: true, cert: certExpired}, bad, "expired"},

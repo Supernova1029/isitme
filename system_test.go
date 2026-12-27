@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/url"
 	"testing"
 	"time"
 )
@@ -107,7 +108,9 @@ func TestParseProxy(t *testing.T) {
 	}
 }
 
-func show(u interface{ String() string }) string {
-	defer func() { _ = recover() }() // a nil address prints as nothing
-	return u.String()
+func show(address *url.URL) string {
+	if address == nil {
+		return ""
+	}
+	return address.String()
 }

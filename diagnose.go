@@ -213,6 +213,10 @@ func diagnoseSite(s siteFacts, system string) diagnosis {
 	case !s.found && s.noSuchName:
 		return diagnosis{bad, "There is no site called " + s.host + ".",
 			"DNS servers say that the name doesn't exist.", []string{"Check the name for typing mistakes."}}
+	case s.onlyIPv6:
+		return diagnosis{bad, s.host + " only works over IPv6, and your connection doesn't have that.",
+			"IPv6 is the newer kind of internet address. Almost every other site works without it.",
+			[]string{"Ask your provider if they offer IPv6, or try mobile data, which often has it."}}
 	case !s.found && s.publicFound:
 		return diagnosis{bad, "It's your DNS server: it can't find " + s.host + ".",
 			"A public DNS server does find it. The site may be new, or your provider's server may be out of date or blocking it.",

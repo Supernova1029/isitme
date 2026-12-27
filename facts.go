@@ -79,6 +79,7 @@ type siteFacts struct {
 	publicFound bool // a public DNS server knows it
 	noSuchName  bool // the DNS servers answered that the name doesn't exist
 	blockedName bool // the DNS server in use gave a dead address, a public one a real address
+	onlyIPv6    bool // the name only has IPv6 addresses, and none that this computer can use
 	refused     bool
 	reset       bool
 	cert        certProblem

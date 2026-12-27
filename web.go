@@ -208,23 +208,25 @@ func findSite(found *siteFacts) {
 	ctx, cancel := context.WithTimeout(context.Background(), patience)
 	defer cancel()
 	type answer struct {
-		real, any, missing bool
+		real, any, missing, onlyIPv6 bool
 	}
-	ask := func(resolver *net.Resolver, to chan answer) {
-		addresses, err := lookup(ctx, resolver, found.host)
+	lookUp := func(find ask, to chan answer) {
+		addresses, err := find(ctx, found.host)
 		var problem *net.DNSError
 		to <- answer{
-			real:    hasRealAddress(addresses),
-			any:     len(addresses) > 0,
-			missing: errors.As(err, &problem) && problem.IsNotFound,
+			real:     hasRealAddress(addresses),
+			any:      len(addresses) > 0,
+			onlyIPv6: len(addresses) > 0 && !hasIPv4(addresses),
+			missing:  errors.Is(err, errNoSuchName) || errors.As(err, &problem) && problem.IsNotFound,
 		}
 	}
 	ours, public := make(chan answer, 1), make(chan answer, 1)
-	go ask(net.DefaultResolver, ours)
-	go ask(publicResolver(), public)
+	go lookUp(askSystem, ours)
+	go lookUp(askPublic, public)
 	a, b := <-ours, <-public
 	found.found = a.any
 	found.publicFound = b.real
 	found.noSuchName = a.missing && b.missing
+	found.onlyIPv6 = !a.any && b.onlyIPv6
 	found.blockedName = a.any && !a.real && b.real
 }

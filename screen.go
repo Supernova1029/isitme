@@ -92,6 +92,8 @@ func steps(f facts) []step {
 			}
 		case f.site.status > 0:
 			site.level, site.detail = good, "opens in "+milliseconds(f.site.time)
+		case f.site.onlyIPv6:
+			site.detail = "only works over IPv6"
 		case !f.site.found:
 			site.detail = "name not found"
 		case f.site.blockedName:
