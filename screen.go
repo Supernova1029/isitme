@@ -38,7 +38,9 @@ func steps(f facts) []step {
 		if f.routerAnswers {
 			router.level, router.detail = good, f.router+" answers"
 			describePings(&router, f.routerPing, routerStruggles(f))
-		} else if !f.internet {
+		} else if f.internet {
+			router.detail = f.router + " ignores pings, which is fine"
+		} else {
 			router.level = bad
 		}
 	}
