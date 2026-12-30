@@ -56,10 +56,10 @@ func TestCheckWeb(t *testing.T) {
 func TestCheckSecure(t *testing.T) {
 	server := httptest.NewTLSServer(http.NotFoundHandler())
 	defer server.Close()
-	if got := checkSecure(newClient(nil), []string{server.URL}); got.works || !got.badCert {
+	if got := checkSecure(newClient(nil), []string{server.URL}, patience); got.works || !got.badCert {
 		t.Errorf("unknown certificate: %+v", got)
 	}
-	if got := checkSecure(server.Client(), []string{server.URL}); !got.works {
+	if got := checkSecure(server.Client(), []string{server.URL}, patience); !got.works {
 		t.Errorf("trusted certificate: %+v", got)
 	}
 }
