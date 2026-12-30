@@ -33,6 +33,31 @@ Or ask about one site that doesn't open:
 $ isitme example.com
 ```
 
+Does it keep dropping? Let isitme watch it:
+
+```
+$ isitme watch
+
+  Watching your connection. Leave this open, and press Ctrl+C to stop.
+
+  31 Dec 19:02:11  ok    Your internet is working.
+  31 Dec 20:14:36  DOWN  It's probably your internet provider, not you.
+  31 Dec 20:17:02  back  after 2 min 26 s
+  31 Dec 21:40:51  DOWN  It's your network: the router isn't answering.
+  31 Dec 21:41:13  back  after 22 s
+
+  Watched for 3 h 10 min. The connection broke 2 times, for 2 min 48 s in all.
+  The longest break took 2 min 26 s.
+
+  once      2 min 26 s   It's probably your internet provider, not you.
+  once      22 s         It's your network: the router isn't answering.
+
+  What to do:
+  ...
+```
+
+Now you have times to show your provider, or proof that it's your own Wi-Fi. To keep them in a file, use `isitme watch > breaks.txt`.
+
 ## Install
 
 Download the file for your system from the [latest release](https://github.com/Supernova1029/isitme/releases/latest). It is one program with nothing to install. Rename it to `isitme` (`isitme.exe` on Windows) and put it in a folder on your PATH. On macOS and Linux, run `chmod +x isitme` first.
@@ -57,7 +82,7 @@ It doesn't need administrator rights, and it never changes a setting.
 | In between | Something blocks websites or intercepts secure connections |
 | One website | It is down, blocked, refuses connections, has an expired certificate, or doesn't exist |
 
-In scripts, use the exit code: 0 if all is well, 1 if there is a problem, 2 if the command was wrong.
+In scripts, use the exit code: 0 if all is well, 1 if there is a problem, 2 if the command was wrong. `isitme watch` gives 1 if the connection broke while it was watching.
 
 ## What it connects to
 
@@ -67,6 +92,8 @@ Isitme has no server of its own and sends nothing about you anywhere. To test th
 - The pages that Android, Windows and Firefox use to look for login pages
 - The front pages of Google, Cloudflare and Wikipedia
 - The site you ask about, whose name is also looked up at a public DNS server
+
+While watching, it opens one page every 5 seconds, taking turns between Google, Cloudflare and Wikipedia. It only contacts the others when that fails.
 
 ## How it works
 
@@ -79,6 +106,7 @@ It is tested on networks that are broken on purpose: [`break-networks.sh`](break
 - It judges from your side only. If a site doesn't answer, it can't always tell whether the site is down or something blocks it, and then it tells you how to find out.
 - Wi-Fi strength is missing on some systems. Windows only shows it when location access is on.
 - It doesn't measure your speed.
+- `isitme watch` can miss breaks shorter than about 10 seconds, and it doesn't list times when the connection was only slow. It can't watch while the computer sleeps, so it leaves that time out.
 
 ## Contributing
 

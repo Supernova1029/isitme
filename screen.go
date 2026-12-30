@@ -156,6 +156,21 @@ func (s *screen) waiting(text string) {
 	}
 }
 
+// line prints a line in place of the status.
+func (s *screen) line(text string) {
+	if s.terminal {
+		fmt.Fprint(s.out, "\r\x1b[2K")
+	}
+	fmt.Fprintln(s.out, text)
+}
+
+// status shows a text that the next line or status replaces.
+func (s *screen) status(text string) {
+	if s.terminal {
+		fmt.Fprint(s.out, "\r\x1b[2K  ", s.paint("2", text))
+	}
+}
+
 func (s *screen) paint(code, text string) string {
 	if !s.colour {
 		return text

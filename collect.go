@@ -48,12 +48,12 @@ func collect(site *target) facts {
 			f.routerAnswers = len(f.routerPing.times) > 0 || opensAnyPort(f.router)
 		}
 	})
-	start(func() { f.internet, f.internetTime = reachAny(knownServers) })
+	start(func() { f.internet, f.internetTime = reachAny(knownServers, patience) })
 	start(func() { f.internetPing = pingMany("1.1.1.1") })
 	start(func() { f.dns = findsAny(askSystem) })
 	start(func() { f.publicDNS = findsAny(askPublic) })
 	start(func() { f.web = checkWeb(newClient(nil), portalChecks) })
-	start(func() { f.secure = checkSecure(newClient(nil), secureChecks) })
+	start(func() { f.secure = checkSecure(newClient(nil), secureChecks, patience) })
 
 	client := newClient(nil)
 	start(func() {
@@ -61,7 +61,7 @@ func collect(site *target) facts {
 		if proxy != nil {
 			f.proxy = proxy.Host
 			through := newClient(proxy)
-			f.proxyWorks = checkWeb(through, portalChecks).works || checkSecure(through, secureChecks).works
+			f.proxyWorks = checkWeb(through, portalChecks).works || checkSecure(through, secureChecks, patience).works
 			if f.proxyWorks {
 				client = through
 			}
@@ -130,7 +130,7 @@ func hasSelfAssigned() bool {
 }
 
 // reachAny connects to all the addresses and reports the first success.
-func reachAny(addresses []string) (bool, time.Duration) {
+func reachAny(addresses []string, patience time.Duration) (bool, time.Duration) {
 	ctx, cancel := context.WithTimeout(context.Background(), patience)
 	defer cancel()
 	begin := time.Now()

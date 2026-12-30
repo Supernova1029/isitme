@@ -87,6 +87,29 @@ network ii-proxy 10
 network ii-blocked-site 11
 echo "0.0.0.0 example.com" > /etc/netns/ii-blocked-site/hosts
 
+network ii-watch 12
+
+# watch_break breaks a network while isitme watches it, and repairs it again.
+watch_break() {
+	local log=$results/ii-watch want
+	ip netns exec ii-watch timeout -s TERM 60 ./isitme watch > "$log" 2>&1 &
+	sleep 12
+	iptables -w -I FORWARD -i ii12 -j DROP
+	sleep 25
+	iptables -w -D FORWARD -i ii12 -j DROP
+	wait $!
+	for want in "ok    Your internet is working." "DOWN  It's probably your internet provider" "back  after" "The connection broke once"; do
+		if ! grep -qF "$want" "$log"; then
+			echo "FAIL  ii-watch: wanted \"$want\""
+			cat "$log"
+			touch "$results/failed"
+			return
+		fi
+	done
+	echo "pass  ii-watch"
+	cat "$log"
+}
+
 sleep 1
 checks=()
 check() { expect "$@" & checks+=($!); }
@@ -101,6 +124,7 @@ check ii-dns-blocked 1 "It's DNS: names"
 check ii-login-page 1 "it wants you to log in first"
 settings="HTTPS_PROXY=http://127.0.0.1:9" check ii-proxy 1 "a proxy that doesn't work"
 check ii-blocked-site 1 "example.com is blocked" example.com
+watch_break & checks+=($!)
 wait "${checks[@]}"
 
 kill "$login"

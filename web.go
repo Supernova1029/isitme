@@ -98,7 +98,7 @@ func checkPortal(client *http.Client, check portalCheck) webFacts {
 
 var secureChecks = []string{"https://www.google.com/generate_204", "https://www.cloudflare.com/cdn-cgi/trace", "https://www.wikipedia.org/"}
 
-func checkSecure(client *http.Client, addresses []string) secureFacts {
+func checkSecure(client *http.Client, addresses []string, patience time.Duration) secureFacts {
 	quick := *client
 	quick.Timeout = patience
 	results := make(chan secureFacts, len(addresses))

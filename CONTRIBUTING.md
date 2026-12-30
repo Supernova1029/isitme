@@ -26,6 +26,7 @@ go test ./...
 | `facts.go` | What the checks found |
 | `diagnose.go` | Turns the facts into an answer and advice |
 | `screen.go` | Prints it |
+| `watch.go` | Keeps looking at the connection and lists its breaks |
 
 To add a problem that isitme should recognise, add the facts it needs, a case in `diagnose.go`, and a test in `diagnose_test.go`. If it can be imitated on Linux, add it to `break-networks.sh` too.
 
